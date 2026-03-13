@@ -45,7 +45,7 @@ import {
 } from '@/components/ui/select';
 import { CheckCircle2, Circle, Search, RefreshCw } from 'lucide-react';
 import type { ProblemSummary, Difficulty, Category } from '@/lib/problems/types';
-import { DIFFICULTY_COLORS, DIFFICULTY_ORDER } from '@/lib/ui-constants';
+import { DIFFICULTY_COLORS, DIFFICULTY_ORDER, CATEGORY_LABELS } from '@/lib/ui-constants';
 import { PrerequisitesBadge } from './PrerequisitesBadge';
 
 /* ============================================================================
@@ -175,7 +175,7 @@ export function ProblemList({ problems, completedSlugs, prereqCounts = {}, dueSl
             <SelectItem value="all">All Categories</SelectItem>
             {categories.map((cat) => (
               <SelectItem key={cat} value={cat}>
-                {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                {CATEGORY_LABELS[cat] ?? cat}
               </SelectItem>
             ))}
           </SelectContent>

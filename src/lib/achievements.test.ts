@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { achievements, checkAchievements } from './achievements';
 import type { ProblemProgress, StreakData } from '@/lib/types/progress';
 import type { ProblemSummary } from '@/lib/problems/types';
+import { CATEGORIES } from '@/lib/problems/category-registry';
 import { makeProgress, makeProblem, NO_STREAK } from '@/test/factories';
 
 const defaultStreak = NO_STREAK;
@@ -11,8 +12,10 @@ const defaultStreak = NO_STREAK;
 // ---------------------------------------------------------------------------
 
 describe('achievements array', () => {
-  it('contains exactly 17 entries', () => {
-    expect(achievements).toHaveLength(17);
+  it('contains the expected number of entries', () => {
+    // 4 milestone + 13 mastery (one per category) + 4 skill + 3 dedication = 24
+    const expected = 4 + CATEGORIES.length + 4 + 3;
+    expect(achievements).toHaveLength(expected);
   });
 
   it('every entry has id, title, description, icon, and category', () => {

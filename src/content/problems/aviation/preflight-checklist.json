@@ -1,0 +1,18 @@
+{
+  "id": "avi-3",
+  "slug": "preflight-checklist",
+  "title": "Preflight Checklist Completeness",
+  "difficulty": "medium",
+  "category": "aviation",
+  "tags": ["logic", "conjunction", "destruct", "aviation"],
+  "description": "Before takeoff, pilots must verify that fuel, instruments, AND controls are all checked. If we know the full checklist is complete (all three conjuncts hold), prove that each individual item has been checked.\n\n**Goal:** `forall fuel instruments controls : Prop, fuel /\\ instruments /\\ controls -> fuel` (and similarly for each item)\n\nThis models extracting individual guarantees from a compound safety assertion — a pattern common in aviation safety verification.",
+  "hints": [
+    "Use `intros` to name the compound hypothesis",
+    "Use `destruct` to break apart the `/\\` (conjunction) into individual hypotheses",
+    "Remember that `A /\\ B /\\ C` is `A /\\ (B /\\ C)`, so you may need to destruct twice"
+  ],
+  "prelude": "(* No imports needed for propositional logic *)",
+  "template": "Theorem checklist_fuel : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> fuel.\nProof.\n  (* Your proof here *)\nAdmitted.\n\nTheorem checklist_instruments : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> instruments.\nProof.\n  (* Your proof here *)\nAdmitted.\n\nTheorem checklist_controls : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> controls.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem checklist_fuel : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> fuel.\nProof.\n  intros fuel instruments controls H.\n  destruct H as [Hf _].\n  exact Hf.\nQed.\n\nTheorem checklist_instruments : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> instruments.\nProof.\n  intros fuel instruments controls H.\n  destruct H as [_ [Hi _]].\n  exact Hi.\nQed.\n\nTheorem checklist_controls : forall fuel instruments controls : Prop,\n  fuel /\\ instruments /\\ controls -> controls.\nProof.\n  intros fuel instruments controls H.\n  destruct H as [_ [_ Hc]].\n  exact Hc.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

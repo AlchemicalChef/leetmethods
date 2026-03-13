@@ -1,0 +1,21 @@
+{
+  "id": "trans-3",
+  "slug": "vehicle-capacity",
+  "title": "Fleet Capacity Additivity",
+  "difficulty": "medium",
+  "category": "transportation",
+  "tags": ["induction", "transportation", "lists"],
+  "description": "A transit fleet is a list of vehicles, each with a passenger capacity. Prove that the total capacity of two fleets combined equals the sum of their individual capacities.\n\n**Goal:** `forall f1 f2 : fleet, total_capacity (combine f1 f2) = total_capacity f1 + total_capacity f2`\n\nThis is essential for fleet planning — when merging bus routes or scheduling trains, the total capacity must be predictably additive.",
+  "hints": [
+    "Use `induction f1` to perform structural induction on the first fleet",
+    "The base case (empty fleet) simplifies directly",
+    "In the inductive case, use `simpl` then `rewrite IHf1`. You may need `lia` or `ring` to finish the arithmetic"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.\n\nInductive fleet : Type :=\n  | NoVehicles : fleet\n  | AddVehicle : nat -> fleet -> fleet.\n\nFixpoint total_capacity (f : fleet) : nat :=\n  match f with\n  | NoVehicles => 0\n  | AddVehicle cap rest => cap + total_capacity rest\n  end.\n\nFixpoint combine (f1 f2 : fleet) : fleet :=\n  match f1 with\n  | NoVehicles => f2\n  | AddVehicle cap rest => AddVehicle cap (combine rest f2)\n  end.",
+  "template": "Theorem fleet_capacity_additive : forall f1 f2 : fleet,\n  total_capacity (combine f1 f2) = total_capacity f1 + total_capacity f2.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem fleet_capacity_additive : forall f1 f2 : fleet,\n  total_capacity (combine f1 f2) = total_capacity f1 + total_capacity f2.\nProof.\n  intros f1 f2.\n  induction f1 as [| cap rest IHf1].\n  - simpl. reflexivity.\n  - simpl. rewrite IHf1. lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"],
+  "prerequisites": {
+    "concepts": ["tactic:induction", "tactic:rewrite"]
+  }
+}

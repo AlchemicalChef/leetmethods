@@ -1,0 +1,21 @@
+{
+  "id": "med-2",
+  "slug": "dosage-additivity",
+  "title": "Prescription Dosage Additivity",
+  "difficulty": "medium",
+  "category": "medicine",
+  "tags": ["induction", "medicine", "lists"],
+  "description": "A prescription is a sequence of doses administered over time. The total dosage of two prescriptions given back-to-back equals the sum of their individual total dosages. Prove this additivity property.\n\n**Goal:** `forall p1 p2 : prescription, total_dose (concat_rx p1 p2) = total_dose p1 + total_dose p2`\n\nThis is critical for pharmacology — when combining drug regimens, clinicians must know the total exposure is predictably additive.",
+  "hints": [
+    "Use `induction p1` to perform structural induction on the first prescription",
+    "The base case (no doses) simplifies directly with `simpl` and `reflexivity`",
+    "In the inductive case, `simpl` then `rewrite IHp1` handles the recursive structure. Use `lia` to close the arithmetic"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.\n\nInductive prescription : Type :=\n  | NoDose : prescription\n  | Dose : nat -> prescription -> prescription.\n\nFixpoint total_dose (p : prescription) : nat :=\n  match p with\n  | NoDose => 0\n  | Dose mg rest => mg + total_dose rest\n  end.\n\nFixpoint concat_rx (p1 p2 : prescription) : prescription :=\n  match p1 with\n  | NoDose => p2\n  | Dose mg rest => Dose mg (concat_rx rest p2)\n  end.",
+  "template": "Theorem dosage_additive : forall p1 p2 : prescription,\n  total_dose (concat_rx p1 p2) = total_dose p1 + total_dose p2.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem dosage_additive : forall p1 p2 : prescription,\n  total_dose (concat_rx p1 p2) = total_dose p1 + total_dose p2.\nProof.\n  intros p1 p2.\n  induction p1 as [| mg rest IHp1].\n  - simpl. reflexivity.\n  - simpl. rewrite IHp1. lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"],
+  "prerequisites": {
+    "concepts": ["tactic:induction", "tactic:rewrite"]
+  }
+}

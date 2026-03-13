@@ -1,0 +1,21 @@
+{
+  "id": "log-2",
+  "slug": "shipment-manifest",
+  "title": "Shipment Manifest Additivity",
+  "difficulty": "medium",
+  "category": "logistics",
+  "tags": ["induction", "logistics", "lists"],
+  "description": "A shipment manifest is a list of packages, each with a weight. When two shipments are consolidated onto one truck, the total weight equals the sum of the two original manifests. Prove this property.\n\n**Goal:** `forall m1 m2 : manifest, total_weight (consolidate m1 m2) = total_weight m1 + total_weight m2`\n\nFreight logistics depends on this — when consolidating shipments, the total weight must be predictable for load planning and compliance.",
+  "hints": [
+    "Use `induction m1` to perform structural induction on the first manifest",
+    "The base case (empty manifest) simplifies directly",
+    "In the inductive case, use `simpl`, then `rewrite IHm1`, then `lia`"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.\n\nInductive manifest : Type :=\n  | EmptyManifest : manifest\n  | Package : nat -> manifest -> manifest.\n\nFixpoint total_weight (m : manifest) : nat :=\n  match m with\n  | EmptyManifest => 0\n  | Package w rest => w + total_weight rest\n  end.\n\nFixpoint consolidate (m1 m2 : manifest) : manifest :=\n  match m1 with\n  | EmptyManifest => m2\n  | Package w rest => Package w (consolidate rest m2)\n  end.",
+  "template": "Theorem manifest_weight_additive : forall m1 m2 : manifest,\n  total_weight (consolidate m1 m2) = total_weight m1 + total_weight m2.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem manifest_weight_additive : forall m1 m2 : manifest,\n  total_weight (consolidate m1 m2) = total_weight m1 + total_weight m2.\nProof.\n  intros m1 m2.\n  induction m1 as [| w rest IHm1].\n  - simpl. reflexivity.\n  - simpl. rewrite IHm1. lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"],
+  "prerequisites": {
+    "concepts": ["tactic:induction", "tactic:rewrite"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "bio-3",
+  "slug": "cell-division-stages",
+  "title": "Mitosis Cycle Returns to Interphase",
+  "difficulty": "easy",
+  "category": "biology",
+  "tags": ["destruct", "biology", "cycle"],
+  "description": "In cell biology, mitosis follows a fixed cycle: Interphase -> Prophase -> Metaphase -> Anaphase -> Telophase -> back to Interphase. Prove that advancing through all 5 stages returns the cell to its original Interphase state.\n\n**Goal:** `next_phase (next_phase (next_phase (next_phase (next_phase Interphase)))) = Interphase`\n\nThis is a direct computation — no induction needed, just simplification.",
+  "hints": [
+    "This can be solved with `simpl` followed by `reflexivity`",
+    "Alternatively, use `reflexivity` directly — Coq can reduce the nested function calls automatically"
+  ],
+  "prelude": "Inductive cell_phase : Type :=\n  | Interphase : cell_phase\n  | Prophase : cell_phase\n  | Metaphase : cell_phase\n  | Anaphase : cell_phase\n  | Telophase : cell_phase.\n\nDefinition next_phase (p : cell_phase) : cell_phase :=\n  match p with\n  | Interphase => Prophase\n  | Prophase => Metaphase\n  | Metaphase => Anaphase\n  | Anaphase => Telophase\n  | Telophase => Interphase\n  end.",
+  "template": "Theorem mitosis_cycle : next_phase (next_phase (next_phase (next_phase (next_phase Interphase)))) = Interphase.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem mitosis_cycle : next_phase (next_phase (next_phase (next_phase (next_phase Interphase)))) = Interphase.\nProof.\n  simpl. reflexivity.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

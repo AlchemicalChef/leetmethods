@@ -40,6 +40,7 @@ import { PathStepList } from '@/components/learn/PathStepList';
 import { useProgressStore } from '@/store/progressStore';
 import { computePathProgress } from '@/lib/paths/progress';
 import { PATH_DIFFICULTY_COLORS } from '@/lib/ui-constants';
+import { useHydrated } from '@/hooks/useHydrated';
 
 /**
  * Detail page for a single learning path, identified by its URL slug.
@@ -53,6 +54,7 @@ import { PATH_DIFFICULTY_COLORS } from '@/lib/ui-constants';
  */
 export default function PathDetailPage() {
   const params = useParams();
+  const hydrated = useHydrated();
 
   /**
    * The slug is always a string in this route, but `useParams()` returns
@@ -91,7 +93,7 @@ export default function PathDetailPage() {
    * Derives `completedSteps`, `totalSteps`, and `percent` by cross-referencing
    * the path's step list with the user's progress record.
    */
-  const pathProgress = computePathProgress(path, progress);
+  const pathProgress = computePathProgress(path, hydrated ? progress : {});
 
   /* ---------------------------------------------------------------- */
   /*  Render                                                           */

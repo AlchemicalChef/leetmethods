@@ -31,6 +31,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, BookOpen, Code, Trophy, Zap } from 'lucide-react';
 import { getAllProblems } from '@/lib/problems/loader';
+import { CATEGORIES } from '@/lib/problems/category-registry';
 
 /* ------------------------------------------------------------------ */
 /*  Static data computed at module scope (build time / server render)  */
@@ -143,42 +144,15 @@ export default function Home() {
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-12">Problem Categories</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <CategoryCard
-              title="Logic"
-              description="Propositional and predicate logic proofs"
-              count={categoryCounts['logic'] ?? 0}
-            />
-            <CategoryCard
-              title="Booleans"
-              description="Boolean algebra and decidable properties"
-              count={categoryCounts['booleans'] ?? 0}
-            />
-            <CategoryCard
-              title="Induction"
-              description="Mathematical and structural induction"
-              count={categoryCounts['induction'] ?? 0}
-            />
-            <CategoryCard
-              title="Lists"
-              description="Proofs about list operations"
-              count={categoryCounts['lists'] ?? 0}
-            />
-            <CategoryCard
-              title="Arithmetic"
-              description="Number theory and arithmetic proofs"
-              count={categoryCounts['arithmetic'] ?? 0}
-            />
-            <CategoryCard
-              title="Data Structures"
-              slug="data-structures"
-              description="Trees, BSTs, and recursive data types"
-              count={categoryCounts['data-structures'] ?? 0}
-            />
-            <CategoryCard
-              title="Relations"
-              description="Ordering, equality, and relational proofs"
-              count={categoryCounts['relations'] ?? 0}
-            />
+            {CATEGORIES.map((cat) => (
+              <CategoryCard
+                key={cat.id}
+                title={cat.label}
+                slug={cat.id}
+                description={cat.description}
+                count={categoryCounts[cat.id] ?? 0}
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -254,19 +228,6 @@ function FeatureCard({
   );
 }
 
-/**
- * A clickable card representing a problem category. Links to the problems
- * page pre-filtered by that category via a query parameter.
- *
- * @param props.title - Display name of the category (e.g. "Logic").
- * @param props.description - Short description of what the category covers.
- * @param props.count - Number of problems in this category (shown as a badge).
- * @param props.slug - Optional URL slug override. When omitted, the slug is
- *   derived by lowercasing the title. This is needed for categories like
- *   "Data Structures" whose slug is "data-structures" (hyphenated), which
- *   cannot be derived from `title.toLowerCase()` alone.
- * @returns A link-wrapped card element.
- */
 function CategoryCard({
   title,
   description,
@@ -276,10 +237,10 @@ function CategoryCard({
   title: string;
   description: string;
   count: number;
-  slug?: string;
+  slug: string;
 }) {
   return (
-    <Link href={`/problems?category=${slug ?? title.toLowerCase()}`}>
+    <Link href={`/problems?category=${slug}`}>
       <Card className="p-4 hover:bg-muted/50 transition-colors cursor-pointer">
         <div className="flex justify-between items-start">
           <div>

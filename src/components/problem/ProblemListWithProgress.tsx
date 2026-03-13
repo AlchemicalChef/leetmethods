@@ -35,6 +35,7 @@ import { useMemo } from 'react';
 import { ProblemList } from './ProblemList';
 import { useProgressStore } from '@/store/progressStore';
 import { useCustomProblemStore } from '@/store/customProblemStore';
+import { useHydrated } from '@/hooks/useHydrated';
 import { getPrerequisiteStatus, getUnsatisfiedCount } from '@/lib/prerequisites';
 import type { Problem, ProblemSummary } from '@/lib/problems/types';
 
@@ -63,13 +64,15 @@ interface ProblemListWithProgressProps {
  * @returns ProblemList with store-derived progress data
  */
 export function ProblemListWithProgress({ problems, fullProblems = [] }: ProblemListWithProgressProps) {
+  const hydrated = useHydrated();
+
   /** Raw progress map from the persisted Zustand store */
   const progress = useProgressStore((s) => s.progress);
 
   /** Extract slugs of all completed problems */
   const completedSlugs = useMemo(
-    () => Object.values(progress).filter((p) => p.completed).map((p) => p.slug),
-    [progress]
+    () => hydrated ? Object.values(progress).filter((p) => p.completed).map((p) => p.slug) : [],
+    [progress, hydrated]
   );
 
   /** Get custom problem summaries from the custom problem store */
@@ -83,9 +86,10 @@ export function ProblemListWithProgress({ problems, fullProblems = [] }: Problem
    * Custom problems are appended so they sort naturally with the rest.
    */
   const allProblems = useMemo(() => {
+    if (!hydrated) return problems;
     const custom = getCustomSummaries();
     return [...problems, ...custom];
-  }, [problems, getCustomSummaries]);
+  }, [problems, getCustomSummaries, hydrated]);
 
   /**
    * Compute the number of unsatisfied prerequisites for each problem.
@@ -112,14 +116,14 @@ export function ProblemListWithProgress({ problems, fullProblems = [] }: Problem
    * or schema migration edge cases.
    */
   const dueSlugs = useMemo(() => {
-    if (!getDueReviews) return new Set<string>();
+    if (!hydrated || !getDueReviews) return new Set<string>();
     try {
       const reviews = getDueReviews();
       return new Set(reviews.map((r) => r.slug));
     } catch {
       return new Set<string>();
     }
-  }, [getDueReviews]);
+  }, [getDueReviews, hydrated]);
 
   return (
     <ProblemList

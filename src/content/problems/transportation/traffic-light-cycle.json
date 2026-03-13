@@ -1,0 +1,18 @@
+{
+  "id": "trans-1",
+  "slug": "traffic-light-cycle",
+  "title": "Traffic Light Full Cycle",
+  "difficulty": "easy",
+  "category": "transportation",
+  "tags": ["destruct", "transportation", "cycle"],
+  "description": "A traffic light cycles through three states: Red -> Green -> Yellow -> Red. Prove that advancing through all three states returns the light to its original state.\n\n**Goal:** `forall l : light, next_light (next_light (next_light l)) = l`\n\nThis cycle property is fundamental to traffic signal timing — every intersection controller depends on lights returning to their starting state.",
+  "hints": [
+    "Use `destruct l` to consider each of the three light states separately",
+    "After destructing, `simpl` will reduce the nested `next_light` calls in each case",
+    "Each case should then be solved by `reflexivity`"
+  ],
+  "prelude": "Inductive light : Type :=\n  | Red : light\n  | Green : light\n  | Yellow : light.\n\nDefinition next_light (l : light) : light :=\n  match l with\n  | Red => Green\n  | Green => Yellow\n  | Yellow => Red\n  end.",
+  "template": "Theorem light_cycle : forall l : light, next_light (next_light (next_light l)) = l.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem light_cycle : forall l : light, next_light (next_light (next_light l)) = l.\nProof.\n  intros l.\n  destruct l; simpl; reflexivity.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

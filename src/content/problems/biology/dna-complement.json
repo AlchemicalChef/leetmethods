@@ -1,0 +1,17 @@
+{
+  "id": "bio-1",
+  "slug": "dna-complement",
+  "title": "DNA Complement Involution",
+  "difficulty": "easy",
+  "category": "biology",
+  "tags": ["destruct", "biology", "involution"],
+  "description": "In molecular biology, each DNA nucleotide has a complement: A pairs with T, and G pairs with C. Prove that complementing a nucleotide twice returns the original nucleotide.\n\n**Goal:** `forall n : nucleotide, complement (complement n) = n`\n\nThis is an involution property — applying the same operation twice is the identity. Use case analysis on the four possible nucleotides.",
+  "hints": [
+    "Use `destruct n` to perform case analysis on all four nucleotides (A, T, G, C)",
+    "After destructing, `simpl` will reduce each case. Then `reflexivity` finishes it."
+  ],
+  "prelude": "Inductive nucleotide : Type :=\n  | A : nucleotide\n  | T : nucleotide\n  | G : nucleotide\n  | C : nucleotide.\n\nDefinition complement (n : nucleotide) : nucleotide :=\n  match n with\n  | A => T\n  | T => A\n  | G => C\n  | C => G\n  end.",
+  "template": "Theorem complement_involutive : forall n : nucleotide, complement (complement n) = n.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem complement_involutive : forall n : nucleotide, complement (complement n) = n.\nProof.\n  intros n.\n  destruct n; simpl; reflexivity.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

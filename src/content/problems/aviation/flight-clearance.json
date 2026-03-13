@@ -1,0 +1,18 @@
+{
+  "id": "avi-1",
+  "slug": "flight-clearance",
+  "title": "Flight Departure Clearance",
+  "difficulty": "easy",
+  "category": "aviation",
+  "tags": ["logic", "implication", "aviation"],
+  "description": "In aviation, a flight may depart only if it has ATC clearance AND the weather is above minimums. Given both conditions, prove the flight is cleared for departure.\n\n**Goal:** `forall clearance weather : Prop, clearance -> weather -> clearance /\\ weather`\n\nThis models a basic safety invariant: both conditions must hold simultaneously. Use `split` to prove each side of the conjunction.",
+  "hints": [
+    "Use `intros` to bring the propositions and hypotheses into context",
+    "Use `split` to break the `/\\` (and) goal into two subgoals",
+    "Each subgoal can be solved with `exact` or `assumption`"
+  ],
+  "prelude": "(* No imports needed for basic propositional logic *)",
+  "template": "Theorem departure_clearance : forall clearance weather : Prop, clearance -> weather -> clearance /\\ weather.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem departure_clearance : forall clearance weather : Prop, clearance -> weather -> clearance /\\ weather.\nProof.\n  intros clearance weather Hc Hw.\n  split.\n  - exact Hc.\n  - exact Hw.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

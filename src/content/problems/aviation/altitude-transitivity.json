@@ -1,0 +1,17 @@
+{
+  "id": "avi-2",
+  "slug": "altitude-transitivity",
+  "title": "Altitude Ordering is Transitive",
+  "difficulty": "easy",
+  "category": "aviation",
+  "tags": ["logic", "transitivity", "aviation"],
+  "description": "In aviation, aircraft are assigned flight levels to maintain vertical separation. If aircraft A is below aircraft B, and B is below C, then A must be below C. Prove this transitivity property for natural number altitudes.\n\n**Goal:** `forall a b c : nat, a <= b -> b <= c -> a <= c`\n\nThis is essential for safe vertical separation — air traffic controllers rely on this ordering being transitive.",
+  "hints": [
+    "The `lia` tactic (Linear Integer Arithmetic) can solve this directly",
+    "Alternatively, use `intros` followed by `apply Nat.le_trans with b` (or `eapply le_trans`)"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.",
+  "template": "Theorem altitude_transitive : forall a b c : nat, a <= b -> b <= c -> a <= c.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem altitude_transitive : forall a b c : nat, a <= b -> b <= c -> a <= c.\nProof.\n  intros a b c Hab Hbc.\n  lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

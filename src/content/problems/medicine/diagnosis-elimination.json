@@ -1,0 +1,19 @@
+{
+  "id": "med-3",
+  "slug": "diagnosis-elimination",
+  "title": "Differential Diagnosis Elimination",
+  "difficulty": "easy",
+  "category": "medicine",
+  "tags": ["logic", "disjunction", "destruct", "medicine"],
+  "description": "In differential diagnosis, a patient's symptoms point to disease A OR disease B. A lab test rules out disease A. Prove that the patient must have disease B.\n\n**Goal:** `forall A B : Prop, A \\/ B -> ~A -> B`\n\nThis is disjunctive syllogism — a core reasoning pattern in clinical medicine. If one possibility is eliminated, the other must hold.",
+  "hints": [
+    "Use `intros` to bring the disjunction and negation into context",
+    "Use `destruct` on the `A \\/ B` hypothesis to consider both cases",
+    "In the `A` case, you have both `A` and `~A` — use `contradiction` or `exfalso`",
+    "In the `B` case, the goal is already your hypothesis"
+  ],
+  "prelude": "(* No imports needed for propositional logic *)",
+  "template": "Theorem differential_elimination : forall A B : Prop, A \\/ B -> ~A -> B.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem differential_elimination : forall A B : Prop, A \\/ B -> ~A -> B.\nProof.\n  intros A B Hor Hna.\n  destruct Hor as [Ha | Hb].\n  - contradiction.\n  - exact Hb.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

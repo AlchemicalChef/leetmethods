@@ -1,0 +1,17 @@
+{
+  "id": "med-1",
+  "slug": "triage-transitivity",
+  "title": "Triage Priority is Transitive",
+  "difficulty": "easy",
+  "category": "medicine",
+  "tags": ["logic", "transitivity", "medicine"],
+  "description": "In emergency departments, patients are assigned triage priority levels (numeric scores). If patient A has higher priority than B, and B has higher priority than C, then A has higher priority than C. Prove this transitivity property.\n\n**Goal:** `forall a b c : nat, a <= b -> b <= c -> a <= c`\n\nTransitivity of priority ordering is essential for triage systems — without it, patient queuing would be inconsistent.",
+  "hints": [
+    "The `lia` tactic (Linear Integer Arithmetic) can solve this directly",
+    "Alternatively, use `intros` then `apply Nat.le_trans with b`"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.",
+  "template": "Theorem triage_priority_transitive : forall a b c : nat, a <= b -> b <= c -> a <= c.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem triage_priority_transitive : forall a b c : nat, a <= b -> b <= c -> a <= c.\nProof.\n  intros a b c Hab Hbc.\n  lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

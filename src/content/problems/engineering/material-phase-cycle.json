@@ -1,0 +1,17 @@
+{
+  "id": "eng-3",
+  "slug": "material-phase-cycle",
+  "title": "Material Phase Transitions are Invertible",
+  "difficulty": "easy",
+  "category": "engineering",
+  "tags": ["destruct", "engineering", "involution"],
+  "description": "In materials engineering, matter transitions between phases: heating moves Solid -> Liquid -> Gas, and cooling reverses it. Prove that heating followed by cooling (and vice versa) returns a material to its original phase.\n\n**Goal:** `forall p : phase, cool (heat p) = p`\n\nThis models thermodynamic reversibility — a key assumption in idealized phase diagrams used by materials engineers.",
+  "hints": [
+    "Use `destruct p` to consider each of the three phases (Solid, Liquid, Gas)",
+    "After destructing, `simpl` reduces each case, then `reflexivity` finishes it"
+  ],
+  "prelude": "Inductive phase : Type :=\n  | Solid : phase\n  | Liquid : phase\n  | Gas : phase.\n\nDefinition heat (p : phase) : phase :=\n  match p with\n  | Solid => Liquid\n  | Liquid => Gas\n  | Gas => Gas\n  end.\n\nDefinition cool (p : phase) : phase :=\n  match p with\n  | Solid => Solid\n  | Liquid => Solid\n  | Gas => Liquid\n  end.",
+  "template": "Theorem cool_heat_solid : cool (heat Solid) = Solid.\nProof.\n  (* Your proof here *)\nAdmitted.\n\nTheorem cool_heat_liquid : cool (heat Liquid) = Liquid.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem cool_heat_solid : cool (heat Solid) = Solid.\nProof.\n  simpl. reflexivity.\nQed.\n\nTheorem cool_heat_liquid : cool (heat Liquid) = Liquid.\nProof.\n  simpl. reflexivity.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

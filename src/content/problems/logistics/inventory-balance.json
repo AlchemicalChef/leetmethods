@@ -1,0 +1,17 @@
+{
+  "id": "log-1",
+  "slug": "inventory-balance",
+  "title": "Inventory Stock Balance",
+  "difficulty": "easy",
+  "category": "logistics",
+  "tags": ["arithmetic", "logistics", "commutativity"],
+  "description": "In warehouse management, stock received from two suppliers can be counted in either order — the total is the same. Prove that inventory addition is commutative.\n\n**Goal:** `forall supplier1 supplier2 : nat, supplier1 + supplier2 = supplier2 + supplier1`\n\nInventory management systems depend on this property — the running stock total must not depend on the order shipments are logged.",
+  "hints": [
+    "The `lia` tactic solves this directly",
+    "Alternatively, `apply Nat.add_comm` works"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.",
+  "template": "Theorem stock_balance_comm : forall supplier1 supplier2 : nat,\n  supplier1 + supplier2 = supplier2 + supplier1.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem stock_balance_comm : forall supplier1 supplier2 : nat,\n  supplier1 + supplier2 = supplier2 + supplier1.\nProof.\n  intros supplier1 supplier2.\n  lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

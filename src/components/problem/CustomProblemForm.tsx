@@ -55,6 +55,7 @@ import {
 } from '@/components/ui/select';
 import { Plus, Trash2, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import type { Difficulty, Category } from '@/lib/problems/types';
+import { CATEGORY_ORDER, CATEGORY_LABELS } from '@/lib/ui-constants';
 
 /* ============================================================================
  * Types
@@ -328,13 +329,9 @@ export function CustomProblemForm({ initialData, onSave, onCancel, isEditing = f
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="logic">Logic</SelectItem>
-                  <SelectItem value="booleans">Booleans</SelectItem>
-                  <SelectItem value="induction">Induction</SelectItem>
-                  <SelectItem value="lists">Lists</SelectItem>
-                  <SelectItem value="arithmetic">Arithmetic</SelectItem>
-                  <SelectItem value="data-structures">Data Structures</SelectItem>
-                  <SelectItem value="relations">Relations</SelectItem>
+                  {CATEGORY_ORDER.map((catId) => (
+                    <SelectItem key={catId} value={catId}>{CATEGORY_LABELS[catId]}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

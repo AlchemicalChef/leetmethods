@@ -1,0 +1,17 @@
+{
+  "id": "trans-2",
+  "slug": "route-distance-symmetry",
+  "title": "Route Distance Symmetry",
+  "difficulty": "easy",
+  "category": "transportation",
+  "tags": ["arithmetic", "transportation", "commutativity"],
+  "description": "In transportation networks, the distance from station A to station B is the same as from B to A (assuming the same route). Prove that adding distances is commutative — the total distance of a two-leg journey doesn't depend on which leg you measure first.\n\n**Goal:** `forall leg1 leg2 : nat, leg1 + leg2 = leg2 + leg1`\n\nThis models a basic property of distance metrics in route planning systems.",
+  "hints": [
+    "The `lia` tactic (Linear Integer Arithmetic) can solve this directly",
+    "Alternatively, you can use `Nat.add_comm` or `PeanoNat.Nat.add_comm` with `apply`"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.",
+  "template": "Theorem route_distance_comm : forall leg1 leg2 : nat, leg1 + leg2 = leg2 + leg1.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem route_distance_comm : forall leg1 leg2 : nat, leg1 + leg2 = leg2 + leg1.\nProof.\n  intros leg1 leg2.\n  lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

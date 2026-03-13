@@ -27,6 +27,7 @@
 import Link from 'next/link';
 import { CheckCircle2, Circle, ArrowRight } from 'lucide-react';
 import { useProgressStore } from '@/store/progressStore';
+import { useHydrated } from '@/hooks/useHydrated';
 import type { PathStep } from '@/lib/paths/types';
 
 /**
@@ -50,6 +51,7 @@ interface PathStepListProps {
  * @returns A vertical timeline UI showing step completion status.
  */
 export function PathStepList({ steps }: PathStepListProps) {
+  const hydrated = useHydrated();
   /* Subscribe to the progress record to determine which steps are completed.
      Each step's `problemSlug` is looked up in the progress map. */
   const progress = useProgressStore((s) => s.progress);
@@ -58,7 +60,7 @@ export function PathStepList({ steps }: PathStepListProps) {
     <div className="space-y-0">
       {steps.map((step, index) => {
         /* Check if this step's associated problem has been completed */
-        const isCompleted = progress[step.problemSlug]?.completed;
+        const isCompleted = hydrated && progress[step.problemSlug]?.completed;
         /* Track whether this is the last step to conditionally hide the
            vertical connector line below it */
         const isLast = index === steps.length - 1;

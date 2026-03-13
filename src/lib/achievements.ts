@@ -21,6 +21,7 @@
 
 import type { ProblemProgress, StreakData } from '@/lib/types/progress';
 import type { ProblemSummary, Category } from '@/lib/problems/types';
+import { CATEGORIES } from '@/lib/problems/category-registry';
 
 /* ============================================================================
  * Type Definitions
@@ -61,13 +62,14 @@ export const achievements: Achievement[] = [
   { id: 'ten-proofs', title: 'Double Digits', description: 'Complete 10 proofs', icon: '🔟', category: 'milestone' },
   { id: 'all-proofs', title: 'Completionist', description: 'Complete all problems', icon: '🏆', category: 'milestone' },
 
-  /* -- Mastery achievements: one per problem category, earned by completing all problems in that category -- */
-  { id: 'logic-master', title: 'Logic Master', description: 'Complete all Logic problems', icon: '🧠', category: 'mastery' },
-  { id: 'induction-master', title: 'Induction Expert', description: 'Complete all Induction problems', icon: '🔄', category: 'mastery' },
-  { id: 'list-master', title: 'List Wrangler', description: 'Complete all List problems', icon: '📋', category: 'mastery' },
-  { id: 'data-structures-master', title: 'Tree Climber', description: 'Complete all Data Structures problems', icon: '🌳', category: 'mastery' },
-  { id: 'arithmetic-master', title: 'Number Cruncher', description: 'Complete all Arithmetic problems', icon: '🔢', category: 'mastery' },
-  { id: 'relations-master', title: 'Relation Builder', description: 'Complete all Relations problems', icon: '🔗', category: 'mastery' },
+  /* -- Mastery achievements: one per category, generated from the registry -- */
+  ...CATEGORIES.map((cat) => ({
+    id: cat.masteryId ?? `${cat.id}-master`,
+    title: cat.masteryTitle,
+    description: `Complete all ${cat.label} problems`,
+    icon: cat.icon,
+    category: 'mastery' as const,
+  })),
 
   /* -- Skill achievements: based on how the user solves problems -- */
   { id: 'no-hints', title: 'No Hints Needed', description: 'Complete a problem without using any hints', icon: '💡', category: 'skill' },
@@ -87,18 +89,11 @@ export const achievements: Achievement[] = [
 
 /**
  * Maps each category-mastery achievement ID to its corresponding problem `Category`.
- *
- * This allows `checkAchievements()` to iterate over mastery achievements generically
- * rather than hard-coding category checks individually.
+ * Derived from the category registry so new categories get mastery achievements automatically.
  */
-const categoryMap: Record<string, Category> = {
-  'logic-master': 'logic',
-  'induction-master': 'induction',
-  'list-master': 'lists',
-  'arithmetic-master': 'arithmetic',
-  'data-structures-master': 'data-structures',
-  'relations-master': 'relations',
-};
+const categoryMap: Record<string, Category> = Object.fromEntries(
+  CATEGORIES.map((cat) => [cat.masteryId ?? `${cat.id}-master`, cat.id as Category])
+);
 
 /* ============================================================================
  * Achievement Checking Logic

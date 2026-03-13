@@ -1,0 +1,22 @@
+{
+  "id": "bio-2",
+  "slug": "strand-complement",
+  "title": "DNA Strand Complement",
+  "difficulty": "medium",
+  "category": "biology",
+  "tags": ["induction", "lists", "biology"],
+  "description": "A DNA strand is a sequence of nucleotides. The complement of a strand complements each nucleotide individually. Prove that complementing an entire strand twice returns the original strand.\n\n**Goal:** `forall s : strand, strand_complement (strand_complement s) = s`\n\nThis extends the single-nucleotide complement involution to entire strands using structural induction on lists.",
+  "hints": [
+    "Use `induction s` to do structural induction on the strand (list of nucleotides)",
+    "The base case (empty strand) is solved by `simpl` and `reflexivity`",
+    "In the inductive case, use `simpl`, then `rewrite IHs` for the tail, and `rewrite complement_involutive` (provided in the prelude) for the head nucleotide"
+  ],
+  "prelude": "Inductive nucleotide : Type :=\n  | A : nucleotide\n  | T : nucleotide\n  | G : nucleotide\n  | C : nucleotide.\n\nDefinition complement (n : nucleotide) : nucleotide :=\n  match n with\n  | A => T\n  | T => A\n  | G => C\n  | C => G\n  end.\n\nLemma complement_involutive : forall n : nucleotide, complement (complement n) = n.\nProof. destruct n; reflexivity. Qed.\n\nInductive strand : Type :=\n  | Empty : strand\n  | Seq : nucleotide -> strand -> strand.\n\nFixpoint strand_complement (s : strand) : strand :=\n  match s with\n  | Empty => Empty\n  | Seq n rest => Seq (complement n) (strand_complement rest)\n  end.",
+  "template": "Theorem strand_complement_involutive : forall s : strand, strand_complement (strand_complement s) = s.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem strand_complement_involutive : forall s : strand, strand_complement (strand_complement s) = s.\nProof.\n  intros s.\n  induction s as [| n rest IHs].\n  - simpl. reflexivity.\n  - simpl. rewrite complement_involutive. rewrite IHs. reflexivity.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"],
+  "prerequisites": {
+    "problems": ["dna-complement"],
+    "concepts": ["tactic:induction", "tactic:rewrite"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "eng-1",
+  "slug": "resistance-commutativity",
+  "title": "Series Resistance is Commutative",
+  "difficulty": "easy",
+  "category": "engineering",
+  "tags": ["arithmetic", "commutativity", "engineering"],
+  "description": "In electrical engineering, resistors in series add their resistances. The total resistance doesn't depend on the order you list them. Prove that series resistance is commutative.\n\n**Goal:** `forall r1 r2 : nat, r1 + r2 = r2 + r1`\n\nThis models Kirchhoff's voltage law — the sum of voltage drops around a loop is independent of component ordering.",
+  "hints": [
+    "The `lia` tactic can solve this directly",
+    "Alternatively, use `apply Nat.add_comm` or prove it by induction on `r1`"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.",
+  "template": "Theorem series_resistance_comm : forall r1 r2 : nat, r1 + r2 = r2 + r1.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem series_resistance_comm : forall r1 r2 : nat, r1 + r2 = r2 + r1.\nProof.\n  intros r1 r2.\n  lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

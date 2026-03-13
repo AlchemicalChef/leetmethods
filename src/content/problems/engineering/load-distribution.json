@@ -1,0 +1,21 @@
+{
+  "id": "eng-2",
+  "slug": "load-distribution",
+  "title": "Structural Load Distribution",
+  "difficulty": "medium",
+  "category": "engineering",
+  "tags": ["induction", "engineering", "lists"],
+  "description": "A structural beam supports a sequence of point loads. The total load on two beams joined end-to-end equals the sum of their individual total loads. Prove this additivity property.\n\n**Goal:** `forall b1 b2 : beam, total_load (join b1 b2) = total_load b1 + total_load b2`\n\nStructural engineers rely on load superposition — the combined effect of forces equals the sum of individual effects. This is the superposition principle formalized.",
+  "hints": [
+    "Use `induction b1` to do structural induction on the first beam",
+    "The base case (unloaded beam) reduces with `simpl` and `reflexivity`",
+    "In the inductive case, `simpl` then `rewrite IHb1` and `lia` to finish"
+  ],
+  "prelude": "Require Import Arith.\nRequire Import Lia.\n\nInductive beam : Type :=\n  | Unloaded : beam\n  | PointLoad : nat -> beam -> beam.\n\nFixpoint total_load (b : beam) : nat :=\n  match b with\n  | Unloaded => 0\n  | PointLoad w rest => w + total_load rest\n  end.\n\nFixpoint join (b1 b2 : beam) : beam :=\n  match b1 with\n  | Unloaded => b2\n  | PointLoad w rest => PointLoad w (join rest b2)\n  end.",
+  "template": "Theorem load_superposition : forall b1 b2 : beam,\n  total_load (join b1 b2) = total_load b1 + total_load b2.\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem load_superposition : forall b1 b2 : beam,\n  total_load (join b1 b2) = total_load b1 + total_load b2.\nProof.\n  intros b1 b2.\n  induction b1 as [| w rest IHb1].\n  - simpl. reflexivity.\n  - simpl. rewrite IHb1. lia.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"],
+  "prerequisites": {
+    "concepts": ["tactic:induction", "tactic:rewrite"]
+  }
+}

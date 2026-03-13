@@ -1,0 +1,18 @@
+{
+  "id": "log-3",
+  "slug": "delivery-chain",
+  "title": "Delivery Chain Transitivity",
+  "difficulty": "easy",
+  "category": "logistics",
+  "tags": ["logic", "transitivity", "logistics"],
+  "description": "In a supply chain, if warehouse A can ship to distribution center B, and B can deliver to store C, then there exists a viable delivery path from A to C. Prove this transitivity of reachability.\n\n**Goal:** `forall A B C : Prop, (A -> B) -> (B -> C) -> (A -> C)`\n\nSupply chain planning relies on composing delivery legs — if each leg is feasible, the full chain is feasible. This is function composition in logic.",
+  "hints": [
+    "Use `intros` to bring all hypotheses and the antecedent `A` into context",
+    "You have `A`, `A -> B`, and `B -> C`. Apply them in sequence to reach `C`",
+    "Use `apply` on the `B -> C` hypothesis, then `apply` on the `A -> B` hypothesis"
+  ],
+  "prelude": "(* No imports needed for propositional logic *)",
+  "template": "Theorem delivery_chain_transitive : forall A B C : Prop,\n  (A -> B) -> (B -> C) -> (A -> C).\nProof.\n  (* Your proof here *)\nAdmitted.",
+  "solution": "Theorem delivery_chain_transitive : forall A B C : Prop,\n  (A -> B) -> (B -> C) -> (A -> C).\nProof.\n  intros A B C Hab Hbc Ha.\n  apply Hbc.\n  apply Hab.\n  exact Ha.\nQed.",
+  "forbiddenTactics": ["admit", "Admitted"]
+}

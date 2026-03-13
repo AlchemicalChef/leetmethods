@@ -35,15 +35,12 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 /**
  * Problem category (topic area).
  *
- * Each problem belongs to exactly one category. Categories are used for:
- * - Filtering on the problems list page
- * - Category mastery achievements
- * - Statistics breakdown
- * - Recommendation engine (prefer same-category recommendations)
- *
- * The display labels and colors for categories are defined in `ui-constants.ts`.
+ * Derived from the category registry — see `category-registry.ts` for the
+ * single source of truth. Re-exported here so existing imports continue to work.
  */
-export type Category = 'logic' | 'induction' | 'lists' | 'data-structures' | 'relations' | 'arithmetic' | 'booleans';
+import type { Category as _Category } from './category-registry';
+export type { Category } from './category-registry';
+type Category = _Category;
 
 /* ============================================================================
  * Full Problem Definition

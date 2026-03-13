@@ -25,7 +25,8 @@
 'use client';
 
 import { useProgressStore } from '@/store/progressStore';
-import type { ProblemSummary, Category } from '@/lib/problems/types';
+import { CATEGORY_LABELS } from '@/lib/ui-constants';
+import type { ProblemSummary } from '@/lib/problems/types';
 
 /**
  * Props for the ProgressOverview component.
@@ -36,20 +37,6 @@ import type { ProblemSummary, Category } from '@/lib/problems/types';
 interface ProgressOverviewProps {
   problems: ProblemSummary[];
 }
-
-/**
- * Maps category slug identifiers to user-facing display labels.
- * Falls back to the raw category string if a category is not found in this map.
- */
-const categoryLabels: Record<Category, string> = {
-  logic: 'Logic',
-  booleans: 'Booleans',
-  induction: 'Induction',
-  lists: 'Lists',
-  arithmetic: 'Arithmetic',
-  'data-structures': 'Data Structures',
-  relations: 'Relations',
-};
 
 /**
  * Renders an aggregate progress overview with an overall progress bar and
@@ -110,7 +97,7 @@ export function ProgressOverview({ problems }: ProgressOverviewProps) {
           return (
             <div key={cat} className="flex items-center justify-between px-2 py-1 bg-background rounded">
               {/* Use the human-readable label, falling back to the raw category slug */}
-              <span>{categoryLabels[cat] ?? cat}</span>
+              <span>{CATEGORY_LABELS[cat] ?? cat}</span>
               <span className="text-muted-foreground">
                 {catCompleted}/{catProblems.length}
               </span>
