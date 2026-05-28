@@ -28,4 +28,16 @@ test.describe('localStorage persistence', () => {
     await expect(editorContent).toContainText('modus_ponens');
     await expect(editorContent).toContainText('apply HPQ');
   });
+
+  test('draft edits persist after reload without submitting', async ({ page }) => {
+    await page.goto('/problems/modus-ponens');
+
+    const editor = page.locator('.cm-content').first();
+    await editor.click();
+    await page.keyboard.type('\n(* autosave draft *)');
+
+    await page.reload();
+
+    await expect(page.locator('.cm-content').first()).toContainText('autosave draft');
+  });
 });

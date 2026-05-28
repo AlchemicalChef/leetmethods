@@ -71,16 +71,76 @@ export function ppToString(pp: unknown): string {
   if (typeof pp === 'string') return pp;
   if (!Array.isArray(pp)) return String(pp);
   const tag = pp[0];
-  // Pp_string is a leaf node: ['Pp_string', 'some text']
-  if (tag === 'Pp_string') return (pp[1] as string) || '';
-  // Pp_glue and Pp_box contain a list of children to concatenate
-  if (tag === 'Pp_glue' || tag === 'Pp_box') return ((pp[1] as unknown[]) || []).map(c => ppToString(c)).join('');
-  // Pp_tag wraps a child with a semantic tag: ['Pp_tag', 'tag_name', child]
-  if (tag === 'Pp_tag') return ppToString(pp[2]);
-  // Pp_force_newline and Pp_print_break represent whitespace in the layout
-  if (tag === 'Pp_force_newline' || tag === 'Pp_print_break') return ' ';
-  // Fallback: concatenate all children (skip the tag name at index 0)
-  return pp.slice(1).map((c: unknown) => ppToString(c)).join('');
+  switch (tag) {
+    // Leaf node: ['Pp_string', 'some text']
+    case 'Pp_string':
+      return (pp[1] as string) || '';
+    // Concatenation of children: ['Pp_glue', [child, child, ...]]
+    case 'Pp_glue':
+      return ((pp[1] as unknown[]) || []).map(c => ppToString(c)).join('');
+    // Box layout. Real jsCoq shape is ['Pp_box', ['Pp_hovbox', n], content] — the
+    // block-type marker sits at index 1 and the actual content at index 2. (An
+    // earlier, incorrect reading treated index 1 as the child list, which leaked
+    // the marker as literal text like "Pp_hovbox0".) We still accept the legacy
+    // ['Pp_box', [children]] shape for robustness.
+    case 'Pp_box':
+      return isBoxMarker(pp[1])
+        ? ppToString(pp[2])
+        : ((pp[1] as unknown[]) || []).map(c => ppToString(c)).join('');
+    // Semantic tag wrapping a child: ['Pp_tag', 'tag_name', child] — drop the tag
+    case 'Pp_tag':
+      return ppToString(pp[2]);
+    // Hard line break in the layout.
+    case 'Pp_force_newline':
+      return '\n';
+    // Breakable space: ['Pp_print_break', nspaces, offset]. jsCoq renders this as
+    // a newline only when nspaces === 0 && offset > 0; otherwise as a single space.
+    // For our single-line hypothesis/conclusion display, a space is what we want
+    // (e.g. "~ P" comes through as ~, break(1,0)=space, P).
+    case 'Pp_print_break':
+      return pp[1] === 0 && (pp[2] as number) > 0 ? '\n' : ' ';
+    case 'Pp_empty':
+      return '';
+    // Unknown node: recurse only into children that are themselves Pp nodes,
+    // never stringify a bare tag/marker — that is what produced stray tokens
+    // like "sort"/"prop" in the goals panel.
+    default:
+      return pp.slice(1)
+        .filter(c => Array.isArray(c))
+        .map(c => ppToString(c))
+        .join('');
+  }
+}
+
+/**
+ * Detects a Pp box block-type marker, e.g. `['Pp_hbox']`, `['Pp_vbox', 0]`,
+ * `['Pp_hvbox', 2]`, `['Pp_hovbox', 0]`. Used to disambiguate the real jsCoq
+ * `['Pp_box', marker, content]` shape from the legacy `['Pp_box', [children]]`.
+ */
+function isBoxMarker(x: unknown): boolean {
+  return (
+    Array.isArray(x) &&
+    typeof x[0] === 'string' &&
+    /^Pp_(h|v|hv|hov)box$/.test(x[0])
+  );
+}
+
+/**
+ * Converts a jsCoq hypothesis name entry to plain text.
+ *
+ * jsCoq 0.17.1 serializes each name as a tagged `Names.Id.t` tuple
+ * `['Id', 'name']`. Older/simplified data may use a bare string. This produces
+ * the clean identifier (e.g. `['Id', 'P']` → `'P'`) so the goals panel does not
+ * display `Id,P`.
+ */
+function nameEntryToString(n: unknown): string {
+  if (Array.isArray(n)) {
+    // ['Id', 'P'] -> 'P'
+    if (n.length === 2 && n[0] === 'Id') return String(n[1]);
+    // Defensive: concatenate any other array shape
+    return n.map(nameEntryToString).join('');
+  }
+  return String(n);
 }
 
 /**
@@ -137,8 +197,9 @@ export function parseGoalData(goalData: any): CoqGoal[] {
     id: index + 1,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     hypotheses: (g.hyp || []).map((h: any) => ({
-      // Names can be a single string or array of strings (for grouped hyps like "x y : nat")
-      name: (Array.isArray(h[0]) ? h[0] : [h[0]]).join(', '),
+      // h[0] is a list of names for grouped hyps ("x y : nat"). Each name is a
+      // tagged `['Id', 'x']` tuple in jsCoq 0.17.1 (or a bare string in older data).
+      name: (Array.isArray(h[0]) ? h[0] : [h[0]]).map(nameEntryToString).join(', '),
       // Type is at index 2 if present (3-tuple format), otherwise index 1 (2-tuple format)
       type: stripPpTags(h[2] ?? h[1]),
     })),

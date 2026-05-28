@@ -105,7 +105,7 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
   /* --- Store hooks --- */
   const { code, loadCode, setCode, saveCode, resetCode } = useEditorStore();
   const { goals, status, proofState, setProofState, addMessage, clearMessages, messages, reset: resetCoqStore, guidedMode, toggleGuidedMode } = useCoqStore();
-  const { markCompleted, incrementAttempts, incrementHints, incrementReviewAttempts, incrementReviewHints, getProgress, startTimer, stopTimer, startReview, completeReview } = useProgressStore();
+  const { markCompleted, incrementAttempts, incrementHints, incrementReviewAttempts, incrementReviewHints, getProgress, startTimer, stopTimer, startReview, completeReview, cancelReview } = useProgressStore();
   const searchParams = useSearchParams();
 
   /** Achievement checker -- evaluates unlock conditions after successful submissions */
@@ -234,9 +234,12 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
 
     return () => {
       stopTimer(problem.slug);
+      if (isReviewMode) {
+        cancelReview(problem.slug);
+      }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [problem.slug, problem.template]);
+  }, [problem.slug, problem.template, isReviewMode]);
 
   /* --- Event handlers --- */
 
@@ -289,6 +292,10 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
     if (!serviceRef.current || submittingRef.current) return;
     submittingRef.current = true;
     setSubmissionResult(null);
+    // Clear messages from any prior run so stale warnings (e.g. an unproven-axiom
+    // warning from an earlier "Execute all" with Admitted) don't persist alongside
+    // this submission's results.
+    clearMessages();
     // Set in_progress to clear any stale 'completed' state from a previous attempt
     setProofState('in_progress');
 
@@ -351,7 +358,7 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
     } finally {
       submittingRef.current = false;
     }
-  }, [problem, saveCode, markCompleted, incrementAttempts, incrementReviewAttempts, isReviewMode, completeReview, checkAndUnlock, addMessage, setProofState, serviceRef]);
+  }, [problem, saveCode, markCompleted, incrementAttempts, incrementReviewAttempts, isReviewMode, completeReview, checkAndUnlock, addMessage, clearMessages, setProofState, serviceRef]);
 
   /**
    * Reveal the next hint for the current problem.
@@ -553,8 +560,10 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
         <div className={`border-t transition-all duration-200 ${goalsExpanded ? 'h-1/3 min-h-[150px]' : 'h-auto'}`}>
           {/* Collapsible header button -- clickable on mobile, static on desktop */}
           <button
-            onClick={() => setGoalsExpanded(!goalsExpanded)}
+            type="button"
+            onClick={() => setGoalsExpanded((expanded) => !expanded)}
             aria-label={goalsExpanded ? 'Collapse goals panel' : 'Expand goals panel'}
+            data-testid="goals-toggle"
             className="w-full px-3 py-2 border-b bg-muted/30 text-sm font-medium flex items-center justify-between hover:bg-muted/50 transition-colors lg:cursor-default"
           >
             <span>Goals {goals.length > 0 && `(${goals.length})`}</span>
@@ -592,7 +601,7 @@ export function ProblemSolver({ problem, allProblems = [] }: ProblemSolverProps)
       </div>
 
       {/* Mobile layout: vertically stacked panels */}
-      <div className="lg:hidden h-full flex flex-col">
+      <div className="lg:hidden h-full flex flex-col" data-testid="problem-mobile-layout">
         <div className="h-1/3 border-b overflow-hidden flex flex-col">{descriptionPanel}</div>
         <div className="flex-1 overflow-hidden">{editorPanel}</div>
       </div>

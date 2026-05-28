@@ -162,7 +162,7 @@ export function useCoqSession(
   codeRef: React.RefObject<string>,
   options: UseCoqSessionOptions,
 ): UseCoqSessionReturn {
-  const { setGoals, setStatus, addMessage } = useCoqStore();
+  const { setGoals, setStatus, addMessage, clearMessages } = useCoqStore();
 
   const [coqLoading, setCoqLoading] = useState(false);
   const [coqInitError, setCoqInitError] = useState<string | null>(null);
@@ -340,6 +340,11 @@ export function useCoqSession(
   const handleExecuteAll = useCallback(async () => {
     if (!serviceRef.current) return;
     setErrorDiagnostic(null);
+    // A full re-run reprocesses the entire document from a clean slate, so any
+    // messages from a previous run are stale. Clearing here prevents warnings
+    // like "Proof contains an unproven axiom (Admitted)" from lingering after
+    // the offending code has been edited away and the proof re-run.
+    clearMessages();
     try {
       const currentCode = codeRef.current;
       const prelude = preludeRef.current;
@@ -362,7 +367,7 @@ export function useCoqSession(
         if (diag) setErrorDiagnostic(diag);
       }
     }
-  }, [codeRef, addMessage]);
+  }, [codeRef, addMessage, clearMessages]);
 
   /**
    * Reset the Coq session state. Clears the local executedUpTo counter

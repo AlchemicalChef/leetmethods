@@ -40,16 +40,14 @@ test.describe('Mobile layout', () => {
     // Title should be visible
     await expect(page.getByRole('heading', { name: /Modus Ponens/i })).toBeVisible();
 
-    // On mobile, the lg:hidden container is visible — find the editor inside it
-    const mobileLayout = page.locator('.lg\\:hidden');
+    const mobileLayout = page.getByTestId('problem-mobile-layout');
     await expect(mobileLayout.locator('.cm-editor').first()).toBeVisible();
   });
 
   test('goals panel collapse/expand works', async ({ page }) => {
     await page.goto('/problems/modus-ponens');
 
-    // On mobile, the collapse button is inside the lg:hidden container
-    const mobileLayout = page.locator('.lg\\:hidden');
+    const mobileLayout = page.getByTestId('problem-mobile-layout');
     const collapseButton = mobileLayout.getByLabel('Collapse goals panel');
     await expect(collapseButton).toBeVisible();
 

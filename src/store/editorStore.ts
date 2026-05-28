@@ -19,9 +19,10 @@
  * 1. User navigates to a problem -> `loadCode(slug, template)` is called.
  * 2. If saved code exists for that slug, it's loaded; otherwise the
  *    problem's default template is used.
- * 3. As the user types, `setCode()` updates `code` and marks `isDirty`.
- * 4. On successful submission or explicit save, `saveCode()` persists
- *    the current code into `savedCodes`.
+ * 3. As the user types, `setCode()` updates `code`, marks `isDirty`, and
+ *    mirrors the latest draft into `savedCodes` for crash-safe autosave.
+ * 4. On successful submission or explicit save, `saveCode()` clears the
+ *    dirty flag while preserving the current persisted draft.
  * 5. `resetCode()` reverts to the template and removes the saved entry.
  *
  * The `isDirty` flag can be used by the UI to show unsaved-changes
@@ -111,7 +112,13 @@ export const useEditorStore = create<EditorState>()(
       savedCodes: {},
 
       setCode: (code: string) => {
-        set({ code, isDirty: true });
+        set((state) => ({
+          code,
+          isDirty: true,
+          savedCodes: state.problemSlug
+            ? { ...state.savedCodes, [state.problemSlug]: code }
+            : state.savedCodes,
+        }));
       },
 
       setProblemSlug: (slug: string | null) => {

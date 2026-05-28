@@ -188,7 +188,24 @@ describe('ppToString', () => {
     expect(ppToString(['Pp_glue', [['Pp_string', 'A'], ['Pp_string', ' /\\ '], ['Pp_string', 'B']]])).toBe('A /\\ B');
   });
 
-  it('concatenates children of Pp_box', () => {
+  it('renders real jsCoq Pp_box content (marker at index 1, content at index 2)', () => {
+    // ['Pp_box', ['Pp_hovbox', 0], content] — the actual jsCoq 0.17.1 shape.
+    // The marker must be ignored, NOT rendered as "Pp_hovbox0".
+    expect(ppToString(['Pp_box', ['Pp_hovbox', 0], ['Pp_string', 'nat']])).toBe('nat');
+    expect(
+      ppToString([
+        'Pp_box',
+        ['Pp_hovbox', 0],
+        ['Pp_glue', [
+          ['Pp_tag', 'constr.notation', ['Pp_string', '~']],
+          ['Pp_print_break', 1, 0],
+          ['Pp_tag', 'constr.variable', ['Pp_string', 'P']],
+        ]],
+      ])
+    ).toBe('~ P');
+  });
+
+  it('concatenates children of legacy Pp_box shape', () => {
     expect(ppToString(['Pp_box', [['Pp_string', 'nat']]])).toBe('nat');
   });
 
@@ -196,12 +213,20 @@ describe('ppToString', () => {
     expect(ppToString(['Pp_tag', 'some_tag', ['Pp_string', 'hello']])).toBe('hello');
   });
 
-  it('converts Pp_force_newline to a space', () => {
-    expect(ppToString(['Pp_force_newline'])).toBe(' ');
+  it('converts Pp_force_newline to a newline', () => {
+    expect(ppToString(['Pp_force_newline'])).toBe('\n');
   });
 
-  it('converts Pp_print_break to a space', () => {
-    expect(ppToString(['Pp_print_break'])).toBe(' ');
+  it('renders Pp_print_break as a space by default', () => {
+    expect(ppToString(['Pp_print_break', 1, 0])).toBe(' ');
+  });
+
+  it('renders Pp_print_break as a newline when nspaces=0 and offset>0', () => {
+    expect(ppToString(['Pp_print_break', 0, 2])).toBe('\n');
+  });
+
+  it('renders Pp_empty as empty string', () => {
+    expect(ppToString(['Pp_empty'])).toBe('');
   });
 
   it('handles deeply nested Pp AST', () => {
@@ -368,6 +393,45 @@ describe('parseGoalData', () => {
     const result = parseGoalData(data);
     expect(result[0].hypotheses[0].name).toBe('x');
     expect(result[0].hypotheses[0].type).toBe('nat');
+  });
+
+  it('parses the real jsCoq 0.17.1 goal payload (Id name tuples + Pp boxes)', () => {
+    // Captured verbatim from jsCoq 0.17.1 for `P : Prop, HP : P, HnP : ~P |- False`.
+    const data = {
+      goals: [{
+        info: { evar: ['Ser_Evar', 5] },
+        ty: ['Pp_tag', 'constr.variable', ['Pp_string', 'False']],
+        hyp: [
+          [[['Id', 'P']], null, ['Pp_tag', 'constr.type', ['Pp_string', 'Prop']]],
+          [[['Id', 'HP']], null, ['Pp_tag', 'constr.variable', ['Pp_string', 'P']]],
+          [[['Id', 'HnP']], null, ['Pp_box', ['Pp_hovbox', 0], ['Pp_glue', [
+            ['Pp_tag', 'constr.notation', ['Pp_string', '~']],
+            ['Pp_print_break', 1, 0],
+            ['Pp_tag', 'constr.variable', ['Pp_string', 'P']],
+          ]]]],
+        ],
+      }],
+      stack: [], shelf: [], given_up: [],
+    };
+    const result = parseGoalData(data);
+    expect(result).toHaveLength(1);
+    expect(result[0].hypotheses).toEqual([
+      { name: 'P', type: 'Prop' },
+      { name: 'HP', type: 'P' },
+      { name: 'HnP', type: '~ P' },
+    ]);
+    expect(result[0].conclusion).toBe('False');
+  });
+
+  it('joins grouped Id-tuple names with commas', () => {
+    const data = {
+      goals: [{
+        hyp: [[[['Id', 'x'], ['Id', 'y']], null, ['Pp_string', 'nat']]],
+        ty: ['Pp_string', 'True'],
+      }],
+    };
+    const result = parseGoalData(data);
+    expect(result[0].hypotheses[0].name).toBe('x, y');
   });
 
   it('strips Pp AST from hypothesis types and conclusions', () => {

@@ -42,6 +42,17 @@ describe('editorStore', () => {
     expect(state.isDirty).toBe(true);
   });
 
+  it('autosaves drafts for the active problem while typing', () => {
+    useEditorStore.getState().setProblemSlug('modus-ponens');
+
+    useEditorStore.getState().setCode('Proof. intros. Qed.');
+
+    const state = useEditorStore.getState();
+    expect(state.code).toBe('Proof. intros. Qed.');
+    expect(state.savedCodes['modus-ponens']).toBe('Proof. intros. Qed.');
+    expect(state.isDirty).toBe(true);
+  });
+
   it('marks isDirty on every setCode call', () => {
     useEditorStore.getState().setCode('a');
     // Manually clear dirty to verify next setCode re-sets it

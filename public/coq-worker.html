@@ -50,13 +50,20 @@ Qed.
       if (Array.isArray(pp)) {
         var tag = pp[0];
         if (tag === 'Pp_string') return pp[1] || '';
-        if (tag === 'Pp_glue' || tag === 'Pp_box') return (pp[1] || []).map(ppToString).join('');
+        if (tag === 'Pp_glue') return (pp[1] || []).map(ppToString).join('');
+        // ['Pp_box', ['Pp_hovbox', n], content] — content is at index 2, not 1.
+        // The marker at index 1 (e.g. ['Pp_hovbox', 0]) must NOT be stringified.
+        if (tag === 'Pp_box') {
+          var m = pp[1];
+          var isMarker = Array.isArray(m) && typeof m[0] === 'string' && /^Pp_(h|v|hv|hov)box$/.test(m[0]);
+          return isMarker ? ppToString(pp[2]) : (m || []).map(ppToString).join('');
+        }
         if (tag === 'Pp_tag')  return ppToString(pp[2]);
-        if (tag === 'Pp_force_newline' || tag === 'Pp_print_break') return ' ';
-        // Unknown tag — try to concatenate children
-        return pp.slice(1).map(function(c) {
-          return Array.isArray(c) ? (typeof c[0] === 'string' && c[0].startsWith('Pp_') ? ppToString(c) : c.map(ppToString).join('')) : String(c);
-        }).join('');
+        if (tag === 'Pp_force_newline') return '\n';
+        if (tag === 'Pp_print_break') return (pp[1] === 0 && pp[2] > 0) ? '\n' : ' ';
+        if (tag === 'Pp_empty') return '';
+        // Unknown tag — recurse only into child Pp nodes; never stringify markers/tags
+        return pp.slice(1).filter(Array.isArray).map(ppToString).join('');
       }
       return String(pp);
     }
